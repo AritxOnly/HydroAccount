@@ -24,10 +24,10 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Generate JaCoCo report
-        run: ./gradlew jacocoTestReport
+        run: ./gradlew --no-daemon --stacktrace jacocoTestReport
 
       - name: Upload reports
         if: always()

@@ -17,6 +17,7 @@ jacoco {
 tasks.withType<Test> {
     extensions.configure<JacocoTaskExtension> {
         isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
     }
 }
 
