@@ -29,11 +29,13 @@ jobs:
       - name: Generate JaCoCo report
         run: ./gradlew jacocoTestReport
 
-      - name: Upload test reports
+      - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-and-coverage-reports
+          name: reports
+          if-no-files-found: ignore
           path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/reports/jacoco/jacocoTestReport/
+            app/build/reports/tests/
+            app/build/test-results/
+            app/build/reports/jacoco/
