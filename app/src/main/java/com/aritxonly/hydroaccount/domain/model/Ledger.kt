@@ -31,8 +31,29 @@ data class Ledger(
     }
 
     fun getRecordsBy(spec: QuerySpec): List<Record> {
-        // TODO: 按 QuerySpec 过滤与排序
-        throw NotImplementedError("getRecordsBy(QuerySpec) not implemented yet")
+        val kw = spec.keyword.trim()
+        val kwLower = kw.lowercase()
+
+        val filtered = records.asSequence()
+            .filter { it.time >= spec.from && it.time <= spec.to }
+            .filter { it.amount >= spec.minAmount && it.amount <= spec.maxAmount }
+            .filter { it.category.type == spec.type }
+            .filter { spec.categoryIds.isEmpty() || spec.categoryIds.contains(it.category.id) }
+            .filter {
+                if (kwLower.isEmpty()) true
+                else (it.note ?: "").lowercase().contains(kwLower)
+            }
+            .toList()
+
+        val comparator = when (spec.sort.lowercase()) {
+            "time_asc" -> compareBy<Record> { it.time }
+            "amount_asc" -> compareBy<Record> { it.amount }
+            "amount_desc" -> compareByDescending<Record> { it.amount }
+            "time_desc" -> compareByDescending<Record> { it.time }
+            else -> compareByDescending<Record> { it.time } // 默认 time_desc
+        }
+
+        return filtered.sortedWith(comparator)
     }
 
     fun uploadBanner(image: File) {
